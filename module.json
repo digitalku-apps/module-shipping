@@ -1,0 +1,18 @@
+{
+    "name": "shipping",
+    "title": {
+        "id": "Pengiriman",
+        "en": "Shipping",
+        "ar": "الشحن"
+    },
+    "description": {
+        "id": "Ongkir dan pengiriman untuk toko: tarif manual per zona & berat, ambil di toko, data wilayah Indonesia, dan driver Biteship (banyak kurir, resi, lacak)",
+        "en": "Shipping rates and shipments for stores: manual rates by zone & weight, store pickup, Indonesian region data, and a Biteship driver (many couriers, waybills, tracking)",
+        "ar": "أسعار الشحن والشحنات للمتاجر: أسعار يدوية حسب المنطقة والوزن، الاستلام من المتجر، بيانات مناطق إندونيسيا، ومشغل Biteship (شركات شحن متعددة، أرقام تتبع، تتبع)"
+    },
+    "version": "0.1.0",
+    "requires": {
+        "core": "^0.1"
+    },
+    "provider": "Digitalku\\Modules\\Shipping\\ShippingServiceProvider"
+}
