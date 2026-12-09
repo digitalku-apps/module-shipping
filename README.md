@@ -1,43 +1,43 @@
 # Module Shipping
 
-Ongkir dan pengiriman untuk aplikasi toko Digitalku (spec 30 §9). Satu kontrak driver; bawaan:
+Shipping rates and delivery for Digitalku store apps (spec 30 §9). One driver contract; built in:
 
-- **Tarif toko (manual)** — menu *Tarif pengiriman* (`shipping.rates.*`): per zona (semua wilayah / provinsi /
-  kabupaten-kota), biaya tetap + biaya per kg (dibulatkan ke atas, min. 1 kg), gratis mulai nominal belanja, estimasi.
-  Untuk satu **kode layanan**, zona paling spesifik yang dipakai. Opsi **ambil di toko** (tanpa ongkir & alamat).
-  Saat dipasang tersedia satu tarif awal "Reguler" (Rp 15.000/kg, semua wilayah) yang bisa diubah.
-- **Biteship** (opsional) — ongkir banyak kurir (JNE, J&T, SiCepat, AnterAja, Pos, …) berdasarkan kode pos, pemesanan
-  resi, dan pelacakan. API key disimpan terenkripsi, hanya dikirim ke Biteship (header `Authorization`), tidak pernah
-  ke log. Kunci `biteship_test…` = sandbox. Bila Biteship gagal, tarif lain tetap tampil (galat di-`report()`).
-- **Data wilayah Indonesia** sampai kecamatan (38 provinsi, 514 kab/kota, 7.285 kecamatan; Kepmendagri 2025, dataset
-  MIT oleh cahyadsn — lihat `database/data/LICENSE-wilayah`). JSON publik: `GET /wilayah`, `GET /wilayah?induk=32`.
+- **Store rates (manual)** — the *Shipping rates* menu (`shipping.rates.*`): per zone (all areas / province /
+  regency-city), a fixed fee + a fee per kg (rounded up, min. 1 kg), free from a spending amount, an estimate.
+  For one **service code**, the most specific zone is used. A **store pickup** option (no shipping cost & no address).
+  When installed, one initial "Regular" rate (Rp 15,000/kg, all areas) is available and can be changed.
+- **Biteship** (optional) — rates from many couriers (JNE, J&T, SiCepat, AnterAja, Pos, …) by postal code, waybill
+  booking, and tracking. The API key is stored encrypted, only sent to Biteship (the `Authorization` header), and never
+  to logs. A `biteship_test…` key = sandbox. If Biteship fails, the other rates still appear (the error is `report()`ed).
+- **Indonesian area data** down to sub-district (38 provinces, 514 regencies/cities, 7,285 sub-districts; Kepmendagri 2025, an
+  MIT dataset by cahyadsn — see `database/data/LICENSE-wilayah`). Public JSON: `GET /wilayah`, `GET /wilayah?induk=32`.
 
-**Pengaturan → Pengiriman**: alamat asal (kode pos wajib untuk Biteship), ambil di toko, Biteship (aktif, API key,
-kurir), tambahan ongkir kurir (markup, tidak berlaku untuk tarif toko).
+**Settings → Shipping**: the origin address (the postal code is required for Biteship), store pickup, Biteship (enabled, API key,
+couriers), a courier surcharge (a markup, not applied to store rates).
 
-## Kontrak untuk aplikasi
+## Contract for applications
 
 ```php
 use Digitalku\Modules\Shipping\Shipping;
 use Digitalku\Modules\Shipping\Data\{Address, Parcel};
 
 $shipping = app(Shipping::class);
-$rates = $shipping->rates(Address::fromArray($alamat), new Parcel($gram, $nilaiBarang, $items)); // list<Rate>, termurah dulu
-$rate  = $shipping->find($kode, $tujuan, $parcel);   // hitung ulang saat pesanan dibuat (null = tidak ditawarkan lagi)
-$shipping->createShipment($kode, $tujuan, $parcel, $nomorPesanan); // → Shipment{resi} bila driver mendukung
-$shipping->track($kode, $resi);                       // → Tracking{status, riwayat} (di-cache 30 menit) atau null
+$rates = $shipping->rates(Address::fromArray($alamat), new Parcel($gram, $nilaiBarang, $items)); // list<Rate>, cheapest first
+$rate  = $shipping->find($kode, $tujuan, $parcel);   // recalculate when the order is created (null = no longer offered)
+$shipping->createShipment($kode, $tujuan, $parcel, $nomorPesanan); // → Shipment{resi} if the driver supports it
+$shipping->track($kode, $resi);                       // → Tracking{status, riwayat} (cached for 30 minutes) or null
 ```
 
-`Rate::code()` = `driver:kurir:layanan` (mis. `biteship:jne:reg`, `manual:toko:reguler`) — simpan di pesanan.
+`Rate::code()` = `driver:kurir:layanan` (mis. `biteship:jne:reg`, `manual:toko:reguler`) — store it on the order.
 
-### Driver lain (mis. API langsung JNE / J&T / SiCepat)
+### Other drivers (e.g. direct JNE / J&T / SiCepat APIs)
 
-Implementasikan `Contracts\ShippingDriver` (opsional `CreatesShipments`, `TracksShipments`) lalu daftarkan:
+Implement `Contracts\ShippingDriver` (optionally `CreatesShipments`, `TracksShipments`) then register it:
 
 ```php
 app(Shipping::class)->extend('jne', fn () => new JneDriver);
 ```
 
-## Lisensi
+## License
 
-AGPL-3.0-only. Lihat `LICENSE`. Data wilayah: MIT (lihat `database/data/LICENSE-wilayah`).
+AGPL-3.0-only. See `LICENSE`. Area data: MIT (see `database/data/LICENSE-wilayah`).
